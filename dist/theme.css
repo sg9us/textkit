@@ -91,3 +91,7 @@
 :root[data-theme="dark"] .eyebrow{font-weight:560}
 :root[data-theme="dark"] .doc-editor :is(strong,b){font-weight:560}
 :root[data-theme="dark"] .theme-option{font-weight:560}
+
+/* Animated WebP: card fill matches the default upload zone, selected frame uses the theme point color */
+:root[data-theme="pink"] .webp-card,:root[data-theme="green"] .webp-card{background:var(--g50)}
+:root[data-theme="pink"] .frame-card.selected,:root[data-theme="green"] .frame-card.selected{border-color:var(--p500);box-shadow:0 0 0 1px var(--p500)}

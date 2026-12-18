@@ -1,5 +1,13 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.9.1',
+    date: '2026-12-18',
+    changes: [
+      '선택한 프레임의 테두리가 목록 영역에서 잘리지 않도록 여백을 조정',
+      '핑크·그린 테마에서 선택 프레임 테두리와 미리보기·프레임 영역 배경을 테마 컬러로 변경'
+    ]
+  },
+  {
     version: '1.9.0',
     date: '2026-12-18',
     changes: [
