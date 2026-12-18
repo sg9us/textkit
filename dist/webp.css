@@ -31,3 +31,5 @@
 @supports not selector(::-webkit-scrollbar){.frame-list{scrollbar-color:color-mix(in srgb,var(--black) 22%,transparent) transparent}}
 :root:not([data-theme="dark"]) .danger-small{color:var(--black);border-color:var(--g200)}
 :root:not([data-theme="dark"]) .danger-small:hover{background:var(--g50);border-color:var(--g200)}
+.frame-card{cursor:grab}.frame-card.dragging,.frame-card:active{cursor:grabbing}
+.frame-card button,.frame-card label,.frame-card input[type="checkbox"]{cursor:pointer}.frame-card input:not([type="checkbox"]){cursor:text}

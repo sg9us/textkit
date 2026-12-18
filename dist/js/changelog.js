@@ -1,5 +1,12 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.9.3',
+    date: '2026-12-18',
+    changes: [
+      '프레임 블록 전체에 손 모양 커서를 표시해 어디서나 드래그로 순서를 바꿀 수 있음을 알 수 있도록 개선'
+    ]
+  },
+  {
     version: '1.9.2',
     date: '2026-12-18',
     changes: [
