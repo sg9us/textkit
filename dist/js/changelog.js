@@ -1,6 +1,6 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
-    version: '1.10.0',
+    version: '2.0.0',
     date: '2026-12-18',
     changes: [
       '기본 DELAY 입력칸 너비를 넓히고 테마 선택을 방향키로도 바꿀 수 있도록 개선',

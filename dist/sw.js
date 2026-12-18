@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'textkit-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v1.10.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v2.0.0`;
 const APP_SHELL = [
   './',
   './index.html',

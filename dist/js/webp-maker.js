@@ -1,4 +1,4 @@
-import { reorderFramesAtInsertion } from './webp-frame-utils.js?v=1.10.0';
+import { reorderFramesAtInsertion } from './webp-frame-utils.js?v=2.0.0';
 
 const MIN_DELAY = 20;
 const MAX_DELAY = 60000;
