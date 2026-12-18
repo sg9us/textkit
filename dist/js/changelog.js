@@ -1,5 +1,12 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.8.2',
+    date: '2026-12-18',
+    changes: [
+      '기본 DELAY 영역의 바깥 박스를 제거하고 입력칸 채움 스타일로 정리'
+    ]
+  },
+  {
     version: '1.8.1',
     date: '2026-12-18',
     changes: [
