@@ -1,5 +1,12 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.8.3',
+    date: '2026-12-18',
+    changes: [
+      '기본 DELAY 입력 필드만 채움색을 사용하도록 배경 범위를 수정'
+    ]
+  },
+  {
     version: '1.8.2',
     date: '2026-12-18',
     changes: [
