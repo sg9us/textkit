@@ -1,0 +1,400 @@
+/* 공백 제거 tool: editor, counters, cleanup options, result and actions. */
+
+#textPanel {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  margin: 12px 0 10px;
+}
+.type-wrap {
+  display: grid;
+  gap: 6px;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--g600);
+}
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toolbar-action {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--g200);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.toolbar-action .icon {
+  width: 16px;
+  height: 16px;
+}
+.toolbar-action:hover {
+  background: var(--g50);
+}
+.toolbar-action.success {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+.editor {
+  width: 100%;
+  height: 360px;
+  resize: vertical;
+  display: block;
+  border: 1px solid var(--g200);
+  border-radius: var(--radius);
+  padding: 22px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 16px;
+  line-height: 1.72;
+  transition:
+    border var(--ease),
+    box-shadow var(--ease);
+}
+.editor::placeholder {
+  color: var(--g400);
+}
+.editor:focus {
+  border-color: var(--black);
+  box-shadow: 0 0 0 3px rgba(32, 32, 32, 0.07);
+  outline: 0;
+}
+.stats {
+  min-height: 82px;
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 4px 14px;
+  border-bottom: 1px solid var(--g200);
+}
+.counts {
+  display: flex;
+  gap: 28px;
+  flex: none;
+}
+.count {
+  display: grid;
+  gap: 2px;
+}
+.count-label {
+  font-size: 12px;
+  color: var(--g600);
+}
+.count-value {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.limit {
+  width: min(320px, 45%);
+  display: grid;
+  gap: 8px;
+}
+.limit-label {
+  text-align: right;
+  color: var(--g600);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.limit-label.over {
+  color: var(--red);
+  font-weight: 700;
+}
+.track {
+  height: 5px;
+  background: var(--g100);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bar {
+  height: 100%;
+  width: 0;
+  background: var(--black);
+  border-radius: inherit;
+  transition:
+    width var(--ease),
+    background var(--ease);
+}
+.bar.over {
+  background: var(--red);
+}
+.tools {
+  padding: 24px 0 22px;
+}
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.section-title {
+  margin: 0;
+  font-size: 15px;
+}
+.tool-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid var(--g200);
+  border-radius: 10px;
+  padding: 0 14px;
+  background: var(--white);
+  color: var(--g700);
+  font-size: 14px;
+  font-weight: 600;
+  transition: all var(--ease);
+}
+.chip:hover {
+  background: var(--g50);
+  border-color: #c8cdd2;
+}
+.chip.active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+.replace-box[hidden],
+.result[hidden] {
+  display: none;
+}
+.replace-box {
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--g50);
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.replace-box label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--g600);
+}
+.text-input {
+  height: 42px;
+  border: 1px solid var(--g200);
+  border-radius: 9px;
+  padding: 0 12px;
+  color: var(--black);
+  background: var(--white);
+}
+.result {
+  margin-bottom: 22px;
+  border: 1px solid var(--g200);
+  border-radius: var(--radius);
+  background: var(--g50);
+  overflow: hidden;
+}
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 0;
+}
+.result-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.success-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--green);
+  color: white;
+  display: grid;
+  place-items: center;
+}
+.result h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.result-meta {
+  font-size: 12px;
+  color: var(--g600);
+  font-variant-numeric: tabular-nums;
+}
+.result-text {
+  margin: 14px 18px;
+  min-height: 112px;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border: 1px solid var(--g200);
+  border-radius: 9px;
+  background: var(--white);
+  font-size: 14px;
+  line-height: 1.65;
+  user-select: text;
+}
+.result-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 18px 16px;
+}
+.apply-btn {
+  height: 38px;
+  border: 1px solid var(--g200);
+  border-radius: 9px;
+  background: var(--white);
+  padding: 0 14px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--black);
+}
+.primary-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(150px, 1fr);
+  gap: 10px;
+}
+.action {
+  height: 54px;
+  border-radius: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    transform var(--ease),
+    background var(--ease),
+    border var(--ease);
+}
+.action:active {
+  transform: scale(0.99);
+}
+.copy-btn {
+  border: 1px solid var(--black);
+  background: var(--black);
+  color: var(--white);
+}
+.copy-btn.success {
+  border-color: var(--green);
+  background: var(--green);
+}
+.save-btn {
+  border: 1px solid var(--g200);
+  background: var(--white);
+  color: var(--black);
+}
+.save-btn:hover,
+.apply-btn:hover {
+  background: var(--g50);
+}
+.text-actions {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(140px, 1fr) minmax(
+      170px,
+      1fr
+    );
+  gap: 10px;
+}
+.main-text-actions {
+  grid-template-columns: minmax(170px, 1fr) minmax(220px, 2fr);
+}
+.cleanup-btn {
+  border: 1px solid var(--black);
+  background: var(--black);
+  color: var(--white);
+}
+.text-secondary-action,
+.text-secondary-action.copy-btn {
+  border: 1px solid var(--g200);
+  background: var(--white);
+  color: var(--black);
+}
+.text-secondary-action:hover {
+  background: var(--g50);
+}
+.text-secondary-action.success {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+@media (max-width: 620px) {
+  .toolbar {
+    margin-top: 6px;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .toolbar-actions {
+    justify-content: flex-end;
+  }
+  .editor {
+    height: 320px;
+    padding: 16px;
+    font-size: 15px;
+  }
+  .stats {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .counts {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .limit {
+    width: 100%;
+  }
+  .limit-label {
+    text-align: left;
+  }
+  .tool-grid {
+    flex-wrap: wrap;
+  }
+  .replace-box {
+    grid-template-columns: 1fr;
+  }
+  .primary-actions {
+    grid-template-columns: minmax(0, 1.7fr) minmax(116px, 1fr);
+  }
+  .text-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .text-actions:not(.main-text-actions) .cleanup-btn {
+    grid-column: 1/-1;
+  }
+  .main-text-actions {
+    grid-template-columns: minmax(120px, 1fr) minmax(140px, 1.5fr);
+  }
+  .action {
+    height: 50px;
+    font-size: 14px;
+  }
+  .result-head {
+    align-items: flex-start;
+    gap: 10px;
+    flex-direction: column;
+  }
+}

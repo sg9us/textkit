@@ -1,0 +1,91 @@
+/* Design tokens for every theme.
+   Components only read these variables; a theme is a set of values here.
+   Pink/Green palette roles: 50 page · 100 secondary surface · 200–300 borders/selection ·
+   400–500 accent/infographic · 600–700 secondary text/icons · 800 CTA hover ·
+   900 CTA background/primary text · white input areas and CTA label. */
+
+:root {
+  --background: #fafafa;
+  --surface: #f7f7f7;
+  --card: #fff;
+  --elevated: #fff;
+  --border: #e5e5e5;
+  --text-primary: #202020;
+  --text-secondary: #737373;
+  --black: #202020;
+  --white: #fff;
+  --g50: #fafafa;
+  --g100: #f3f3f3;
+  --g200: #e5e5e5;
+  --g400: #8c8c8c;
+  --g600: #737373;
+  --g700: #525252;
+  --green: #03b26c;
+  --red: #f04452;
+  --radius: 12px;
+  --ease: 180ms ease;
+  color-scheme: light;
+}
+:root[data-theme="pink"] {
+  --p50: #faf3f6;
+  --p100: #f8e6ee;
+  --p200: #f5d6e3;
+  --p300: #f0bed4;
+  --p400: #e8a5c4;
+  --p500: #d68bae;
+  --p600: #ae708d;
+  --p700: #80566a;
+  --p800: #523744;
+  --p900: #2e2227;
+}
+:root[data-theme="green"] {
+  --p50: #f1f7f2;
+  --p100: #e2f0e5;
+  --p200: #cde8d3;
+  --p300: #b0dbba;
+  --p400: #91cda0;
+  --p500: #73b886;
+  --p600: #5d956c;
+  --p700: #496f53;
+  --p800: #2f4735;
+  --p900: #1e2921;
+}
+:root[data-theme="pink"],
+:root[data-theme="green"] {
+  --background: var(--p50);
+  --surface: var(--p100);
+  --card: #fff;
+  --elevated: #fff;
+  --border: var(--p200);
+  --text-primary: var(--p900);
+  --text-secondary: var(--p700);
+  --black: var(--p900);
+  --white: #fff;
+  --g50: var(--p100);
+  --g100: var(--p200);
+  --g200: var(--p200);
+  --g400: var(--p600);
+  --g600: var(--p700);
+  --g700: var(--p800);
+  --accent: var(--p500);
+  --cta-hover: var(--p800);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --background: #181818;
+  --surface: #202020;
+  --card: #292929;
+  --elevated: #333;
+  --border: #454545;
+  --text-primary: #ededed;
+  --text-secondary: #a6a6a6;
+  --black: #ededed;
+  --white: #181818;
+  --g50: #202020;
+  --g100: #292929;
+  --g200: #454545;
+  --g400: #7d7d7d;
+  --g600: #a0a0a0;
+  --g700: #d2d2d2;
+  color-scheme: dark;
+}

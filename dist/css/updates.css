@@ -1,0 +1,98 @@
+/* Update history page. */
+
+.updates-page {
+  max-width: 780px;
+  margin: 10px auto 0;
+}
+.updates-page[hidden] {
+  display: none;
+}
+.updates-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin-bottom: 24px;
+  color: var(--g600);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.updates-back:hover {
+  color: var(--black);
+}
+.updates-intro {
+  margin-bottom: 26px;
+}
+.updates-intro h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.55px;
+}
+.updates-intro p {
+  margin: 0;
+  color: var(--g600);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.updates-list {
+  display: grid;
+  gap: 12px;
+}
+.update-card {
+  padding: 20px 22px;
+  border: 1px solid var(--g200);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.update-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.update-version {
+  margin: 0;
+  font-size: 17px;
+}
+.update-date {
+  margin-left: auto;
+  color: var(--g400);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.current-version-badge {
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: var(--g100);
+  color: var(--g700);
+  font-size: 10px;
+  font-weight: 700;
+}
+.update-changes {
+  margin: 13px 0 0;
+  padding-left: 20px;
+  color: var(--g700);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.update-changes li + li {
+  margin-top: 4px;
+}
+@media (max-width: 620px) {
+  .updates-page {
+    margin-top: 4px;
+  }
+  .updates-intro h1 {
+    font-size: 24px;
+  }
+  .update-card {
+    padding: 17px 16px;
+  }
+  .update-date {
+    width: 100%;
+    margin-left: 0;
+  }
+  .update-changes {
+    font-size: 13px;
+  }
+}

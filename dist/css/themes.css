@@ -1,0 +1,108 @@
+/* Pink and Green themes.
+   They reuse the light component styles; only tokens and a few hard-coded light values change here.
+   The tab menu intentionally has no container fill. */
+
+:root[data-theme="pink"],
+:root[data-theme="pink"] body,
+:root[data-theme="green"],
+:root[data-theme="green"] body {
+  background: var(--background);
+}
+:root[data-theme="pink"] ::selection,
+:root[data-theme="green"] ::selection {
+  background: var(--p300);
+  color: var(--p900);
+}
+:root[data-theme="pink"] .tabs,
+:root[data-theme="green"] .tabs,
+:root[data-theme="pink"] .tab,
+:root[data-theme="green"] .tab,
+:root[data-theme="pink"] .pip-tabs,
+:root[data-theme="green"] .pip-tabs,
+:root[data-theme="pink"] .updates-nav,
+:root[data-theme="green"] .updates-nav {
+  background: transparent;
+}
+:root[data-theme="pink"] .chip:hover,
+:root[data-theme="green"] .chip:hover {
+  border-color: var(--p300);
+}
+:root[data-theme="pink"] .icon-btn:hover,
+:root[data-theme="green"] .icon-btn:hover,
+:root[data-theme="pink"] .app-version:hover,
+:root[data-theme="green"] .app-version:hover {
+  background: var(--p100);
+}
+:root[data-theme="pink"] .upload-zone,
+:root[data-theme="green"] .upload-zone {
+  border-color: var(--p300);
+}
+:root[data-theme="pink"] .upload-zone:hover,
+:root[data-theme="green"] .upload-zone:hover {
+  border-color: var(--p500);
+}
+:root[data-theme="pink"] .editor:focus,
+:root[data-theme="green"] .editor:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p300) 45%, transparent);
+}
+:root[data-theme="pink"] .doc-editor:focus,
+:root[data-theme="green"] .doc-editor:focus {
+  border-color: var(--p300);
+}
+:root[data-theme="pink"] .preview-stage,
+:root[data-theme="green"] .preview-stage {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, var(--p100) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--p100) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--p100) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--p100) 75%);
+}
+:root[data-theme="pink"] .bar:not(.over),
+:root[data-theme="green"] .bar:not(.over) {
+  background: var(--accent);
+}
+:root[data-theme="pink"] .track,
+:root[data-theme="green"] .track {
+  background: var(--p200);
+}
+:root[data-theme="pink"]
+  :is(
+    .cleanup-btn,
+    .copy-btn:not(.text-secondary-action),
+    .doc-save,
+    .generate-btn,
+    .apply-delay,
+    .modal-btn.primary,
+    .voc-float,
+    .chip.active
+  ):not(.success):not(:disabled):hover,
+:root[data-theme="green"]
+  :is(
+    .cleanup-btn,
+    .copy-btn:not(.text-secondary-action),
+    .doc-save,
+    .generate-btn,
+    .apply-delay,
+    .modal-btn.primary,
+    .voc-float,
+    .chip.active
+  ):not(.success):not(:disabled):hover {
+  background: var(--cta-hover);
+  border-color: var(--cta-hover);
+}
+:root[data-theme="pink"] .webp-card,
+:root[data-theme="green"] .webp-card {
+  background: var(--g50);
+}
+:root[data-theme="pink"] .frame-card.selected,
+:root[data-theme="green"] .frame-card.selected {
+  border-color: var(--p500);
+  box-shadow: 0 0 0 1px var(--p500);
+}
+:root[data-theme="pink"] .frame-card,
+:root[data-theme="green"] .frame-card,
+:root[data-theme="pink"] .delay-field small,
+:root[data-theme="green"] .delay-field small {
+  background: var(--background);
+}

@@ -4,11 +4,12 @@ import { readFile } from 'node:fs/promises';
 
 const index = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const documentModule = await readFile(new URL('../dist/js/doc-md.js', import.meta.url), 'utf8');
+const pipView = await readFile(new URL('../dist/js/pip-view.js', import.meta.url), 'utf8');
 
 test('cleanup controls expose the supported toggle set without a more menu', () => {
   for (const type of ['prompt', 'spaces', 'blankLines', 'lineBreaks']) {
     assert.match(index, new RegExp(`data-tool="${type}"[^>]*aria-pressed=`));
-    assert.match(index, new RegExp(`data-pip-tool="${type}"[^>]*aria-pressed=`));
+    assert.match(pipView, new RegExp(`data-pip-tool="${type}"[^>]*aria-pressed=`));
   }
   assert.doesNotMatch(index, /id="moreBtn"|id="extraTools"|data-tool="allWhitespace"|data-tool="normalize"/);
   assert.match(index, /># 프롬프트형식<\/button>/);

@@ -1,5 +1,14 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.10.0',
+    date: '2026-12-18',
+    changes: [
+      '기본 DELAY 입력칸 너비를 넓히고 테마 선택을 방향키로도 바꿀 수 있도록 개선',
+      '핑크·그린 테마에서 DELAY 오류 문구 배경이 프레임 블록과 어긋나던 문제 수정',
+      '화면 구성 코드를 파일별로 분리해 업데이트 안정성을 개선'
+    ]
+  },
+  {
     version: '1.9.4',
     date: '2026-12-18',
     changes: [

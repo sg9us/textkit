@@ -50,7 +50,16 @@ PWA 설치와 오프라인 사용은 배포된 HTTPS 주소 또는 `localhost`�
 - 새 버전의 Service Worker가 설치되면 이전 `textkit-shell-*` 캐시를 삭제합니다. 페이지를 다시 열거나 새로고침하면 새 버전이 적용됩니다.
 - 입력 중인 내용을 잃지 않도록 앱이 강제로 새로고침하지 않고 업데이트 준비 알림만 표시합니다.
 
-릴리즈할 때는 `dist/js/config.js`의 앱 버전, `dist/sw.js`의 `CACHE_NAME`, `dist/js/doc-md.js`의 Markdown 모듈 import 버전을 함께 올려야 새 캐시가 분리됩니다.
+릴리즈할 때는 `dist/js/config.js`의 앱 버전, `dist/sw.js`의 `CACHE_NAME`, 그리고 `index.html`과 JS 모듈 import에 붙은 `?v=` 쿼리를 모두 같은 버전으로 올리고 `dist/js/changelog.js`에 항목을 추가해야 새 캐시가 분리됩니다. `tests/structure-and-theme.test.mjs`가 버전 불일치를 검사합니다.
+
+### 파일 구조
+
+- `dist/index.html`: 마크업만 포함합니다.
+- `dist/css/`: `tokens.css`(테마 토큰) → 도구별 스타일(`webp`, `doc-md`, `voc`, `text-tool`) → 공통 레이아웃(`base`, `updates`, `settings`) → 테마 덮어쓰기(`dark`, `themes`) 순서로 불러오며, 이 순서가 우선순위를 결정합니다.
+- `dist/js/theme-boot.js`: 테마 목록의 단일 정의. 첫 화면이 그려지기 전에 저장된 테마를 적용합니다.
+- `dist/js/app.js`: 공백 제거 도구, 탭, 설정, 미니창, 업데이트 내역 등 메인 앱 로직.
+- `dist/js/pip-view.js`: 미니창 마크업과 전용 스타일.
+- 새 CSS·JS 파일을 추가하면 `dist/sw.js`의 `APP_SHELL`에도 등록해야 합니다(테스트가 검사).
 
 ## 주요 기능
 
