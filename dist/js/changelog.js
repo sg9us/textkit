@@ -1,5 +1,13 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.8.1',
+    date: '2026-12-18',
+    changes: [
+      'Animated WebP 미리보기와 프레임 목록의 좌우 배치를 개선',
+      '선택한 이미지를 한 번에 삭제하는 기능과 DELAY 입력 배치 개선'
+    ]
+  },
+  {
     version: '1.8.0',
     date: '2026-12-18',
     changes: [
