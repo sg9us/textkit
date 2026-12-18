@@ -1,3 +1,5 @@
+import { reorderFramesAtInsertion } from './webp-frame-utils.js?v=1.8.0';
+
 const MIN_DELAY = 20;
 const MAX_DELAY = 60000;
 const MAX_DIMENSION = 4096;
@@ -11,7 +13,9 @@ export function initWebPMaker({ notify = () => {} } = {}) {
   const $ = (selector) => document.querySelector(selector);
   const state = {
     frames: [],
-    draggingId: null,
+    selectedIds: new Set(),
+    draggingIds: [],
+    replacingId: null,
     currentFrame: 0,
     playing: true,
     previewTimer: null,
@@ -21,11 +25,10 @@ export function initWebPMaker({ notify = () => {} } = {}) {
   };
 
   const els = {
-    dropZone: $('#dropZone'), fileInput: $('#frameFiles'),
+    dropZone: $('#dropZone'), fileInput: $('#frameFiles'), replacementInput: $('#frameReplacementFile'),
     uploadCopy: $('#uploadCopy'), workspace: $('#webpWorkspace'), frameList: $('#frameList'),
     frameSummary: $('#frameSummary'), sortButton: $('#sortFrames'), deleteAllButton: $('#deleteAllFrames'), defaultDelay: $('#defaultDelay'),
-    lastDelay: $('#lastDelay'), defaultDelayError: $('#defaultDelayError'), lastDelayError: $('#lastDelayError'),
-    applyAll: $('#applyAllDelay'), applyLast: $('#applyLastDelay'), previewCanvas: $('#previewCanvas'),
+    defaultDelayError: $('#defaultDelayError'), applyAll: $('#applyAllDelay'), previewCanvas: $('#previewCanvas'),
     playButton: $('#previewPlay'), restartButton: $('#previewRestart'), previewStatus: $('#previewStatus'),
     previewLoop: $('#previewLoop'), totalDuration: $('#totalDuration'), sizeMode: $('#sizeMode'),
     outputWidth: $('#outputWidth'), outputHeight: $('#outputHeight'), fitMode: $('#fitMode'),
@@ -62,6 +65,24 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     return /\.(png|jpe?g|webp)$/i.test(file.name) || ['image/png', 'image/jpeg', 'image/webp'].includes(file.type);
   }
 
+  function releaseFrameAsset(frame, ignoredId = null) {
+    const shared = state.frames.some((item) => item.id !== ignoredId && item.objectUrl === frame.objectUrl);
+    if (!shared) {
+      URL.revokeObjectURL(frame.objectUrl);
+      frame.bitmap.close?.();
+    }
+  }
+
+  async function decodeFrameFile(file) {
+    if (!isSupportedFile(file)) throw new Error('지원하지 않는 형식입니다.');
+    if (/\.webp$/i.test(file.name) || file.type === 'image/webp') {
+      const buffer = await file.arrayBuffer();
+      if (isAnimatedWebP(buffer)) throw new Error('Animated WebP 입력은 지원하지 않습니다.');
+    }
+    const bitmap = await createImageBitmap(file);
+    return { file, bitmap, objectUrl: URL.createObjectURL(file), name: file.name, width: bitmap.width, height: bitmap.height };
+  }
+
   function readFourCC(bytes, offset) {
     return String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
   }
@@ -92,29 +113,18 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     let added = 0;
     const errors = [];
     for (const file of files) {
-      if (!isSupportedFile(file)) { errors.push(`${file.name}: 지원하지 않는 형식`); continue; }
       try {
-        if (/\.webp$/i.test(file.name) || file.type === 'image/webp') {
-          const buffer = await file.arrayBuffer();
-          if (isAnimatedWebP(buffer)) { errors.push(`${file.name}: Animated WebP 입력은 지원하지 않습니다.`); continue; }
-        }
-        const bitmap = await createImageBitmap(file);
-        const objectUrl = URL.createObjectURL(file);
+        const asset = await decodeFrameFile(file);
         state.frames.push({
           id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,
-          name: file.name,
-          file,
-          bitmap,
-          objectUrl,
-          width: bitmap.width,
-          height: bitmap.height,
+          ...asset,
           delay: 1200,
           draftDelay: '1200',
           error: ''
         });
         added += 1;
       } catch (error) {
-        errors.push(`${file.name}: 이미지를 읽을 수 없습니다.`);
+        errors.push(`${file.name}: ${error.message || '이미지를 읽을 수 없습니다.'}`);
       }
     }
     els.fileInput.value = '';
@@ -128,6 +138,26 @@ export function initWebPMaker({ notify = () => {} } = {}) {
       notify(`${added}개 프레임을 추가했습니다.`);
     }
     if (errors.length) setEncodeStatus(errors.join(' '), 'error');
+  }
+
+  async function replaceFrameImage(id, file) {
+    const frame = state.frames.find((item) => item.id === id);
+    if (!frame || !file || state.encoding) return;
+    try {
+      const asset = await decodeFrameFile(file);
+      const previous = { bitmap: frame.bitmap, objectUrl: frame.objectUrl };
+      Object.assign(frame, asset);
+      releaseFrameAsset(previous, frame.id);
+      syncAutoSize();
+      renderAll();
+      restartPreviewTimer();
+      notify('이미지를 교체했습니다. 순서와 DELAY는 유지됩니다.');
+    } catch (error) {
+      setEncodeStatus(`${file.name}: ${error.message || '이미지를 읽을 수 없습니다.'}`, 'error');
+    } finally {
+      state.replacingId = null;
+      els.replacementInput.value = '';
+    }
   }
 
   function syncAutoSize() {
@@ -157,14 +187,15 @@ export function initWebPMaker({ notify = () => {} } = {}) {
   function renderFrames() {
     els.frameList.innerHTML = `${state.frames.map((frame, index) => `
       <div class="frame-drop-zone" data-insert-index="${index}" aria-hidden="true"></div>
-      <article class="frame-card" draggable="true" data-id="${frame.id}" data-frame-index="${index}">
+      <article class="frame-card${state.selectedIds.has(frame.id) ? ' selected' : ''}" draggable="true" data-id="${frame.id}" data-frame-index="${index}">
         <span class="drag-handle" title="드래그하여 순서 변경" aria-hidden="true">⠿</span>
+        <label class="frame-select"><input type="checkbox" data-select-frame aria-label="${index + 1}번 프레임 선택" ${state.selectedIds.has(frame.id) ? 'checked' : ''}><span class="sr-only">${index + 1}번 프레임 선택</span></label>
         <span class="frame-number">${index + 1}</span>
         <img class="frame-thumb" src="${frame.objectUrl}" alt="${escapeHTML(frame.name)} 미리보기">
         <div class="frame-info">
           <div class="frame-name" title="${escapeHTML(frame.name)}">${escapeHTML(frame.name)}</div>
-          <div class="frame-size">${frame.width} × ${frame.height}</div>
-          <div class="move-actions"><button type="button" data-move="up" aria-label="${index + 1}번 프레임 위로 이동" ${index === 0 ? 'disabled' : ''}>↑ 위로</button><button type="button" data-move="down" aria-label="${index + 1}번 프레임 아래로 이동" ${index === state.frames.length - 1 ? 'disabled' : ''}>↓ 아래로</button></div>
+          <div class="frame-size">${frame.width} × ${frame.height} · ${formatBytes(frame.file.size)}</div>
+          <button class="replace-image-btn" type="button" data-replace-image>이미지 교체</button>
         </div>
         <label class="delay-field"><span class="sr-only">${index + 1}번 프레임 DELAY</span><input inputmode="numeric" value="${escapeHTML(frame.draftDelay)}" data-delay aria-label="${index + 1}번 프레임 DELAY (ms)" class="${frame.error ? 'invalid' : ''}"><small>${escapeHTML(frame.error)}</small></label>
         <div class="frame-actions"><button class="frame-icon-btn" type="button" data-duplicate aria-label="${index + 1}번 프레임 복제" title="복제"><svg class="frame-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="10" height="10" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="frame-icon-btn danger" type="button" data-delete aria-label="${index + 1}번 프레임 삭제" title="삭제">×</button></div>
@@ -180,23 +211,34 @@ export function initWebPMaker({ notify = () => {} } = {}) {
       const insertionIndex = Number(zone.dataset.insertIndex);
       zone.addEventListener('dragenter', (event) => { event.preventDefault(); activateDropZone(insertionIndex); });
       zone.addEventListener('dragover', (event) => { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; activateDropZone(insertionIndex); });
-      zone.addEventListener('drop', (event) => { event.preventDefault(); clearDropZones(); reorderAtInsertionIndex(state.draggingId, insertionIndex); });
+      zone.addEventListener('drop', (event) => { event.preventDefault(); clearDropZones(); reorderAtInsertionIndex(state.draggingIds, insertionIndex); });
     });
 
     els.frameList.querySelectorAll('.frame-card').forEach((card) => {
       const frame = state.frames[Number(card.dataset.frameIndex)];
       const insertionIndexAtPointer = (event) => Number(card.dataset.frameIndex) + (event.clientY >= card.getBoundingClientRect().top + card.offsetHeight / 2 ? 1 : 0);
-      card.addEventListener('dragstart', (event) => { state.draggingId = frame.id; card.classList.add('dragging'); if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', frame.id); } });
-      card.addEventListener('dragend', () => { state.draggingId = null; card.classList.remove('dragging'); clearDropZones(); });
+      card.addEventListener('dragstart', (event) => {
+        state.draggingIds = state.selectedIds.has(frame.id)
+          ? state.frames.filter((item) => state.selectedIds.has(item.id)).map((item) => item.id)
+          : [frame.id];
+        state.draggingIds.forEach((id) => els.frameList.querySelector(`[data-id="${id}"]`)?.classList.add('dragging'));
+        if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', state.draggingIds.join(',')); }
+      });
+      card.addEventListener('dragend', () => { state.draggingIds = []; els.frameList.querySelectorAll('.frame-card.dragging').forEach((item) => item.classList.remove('dragging')); clearDropZones(); });
       card.addEventListener('dragover', (event) => { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; activateDropZone(insertionIndexAtPointer(event)); });
-      card.addEventListener('drop', (event) => { event.preventDefault(); const insertionIndex = insertionIndexAtPointer(event); clearDropZones(); reorderAtInsertionIndex(state.draggingId, insertionIndex); });
+      card.addEventListener('drop', (event) => { event.preventDefault(); const insertionIndex = insertionIndexAtPointer(event); clearDropZones(); reorderAtInsertionIndex(state.draggingIds, insertionIndex); });
+      card.querySelector('[data-select-frame]').addEventListener('change', (event) => {
+        if (event.target.checked) state.selectedIds.add(frame.id);
+        else state.selectedIds.delete(frame.id);
+        card.classList.toggle('selected', event.target.checked);
+      });
       const delayInput = card.querySelector('[data-delay]');
       delayInput.addEventListener('input', (event) => { frame.draftDelay = event.target.value; frame.error = ''; event.target.classList.remove('invalid'); card.querySelector('small').textContent = ''; });
       delayInput.addEventListener('blur', () => commitFrameDelay(frame, delayInput));
       delayInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); delayInput.blur(); } });
       card.querySelector('[data-duplicate]').addEventListener('click', () => duplicateFrame(frame.id));
       card.querySelector('[data-delete]').addEventListener('click', () => deleteFrame(frame.id));
-      card.querySelectorAll('[data-move]').forEach((button) => button.addEventListener('click', () => moveFrame(frame.id, button.dataset.move === 'up' ? -1 : 1)));
+      card.querySelector('[data-replace-image]').addEventListener('click', () => { state.replacingId = frame.id; els.replacementInput.click(); });
     });
   }
 
@@ -219,23 +261,9 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     restartPreviewTimer();
   }
 
-  function reorderAtInsertionIndex(sourceId, insertionIndex) {
-    if (!sourceId || !Number.isInteger(insertionIndex)) return;
-    const sourceIndex = state.frames.findIndex((frame) => frame.id === sourceId);
-    if (sourceIndex < 0) return;
-    const [moved] = state.frames.splice(sourceIndex, 1);
-    const targetIndex = Math.max(0, Math.min(sourceIndex < insertionIndex ? insertionIndex - 1 : insertionIndex, state.frames.length));
-    state.frames.splice(targetIndex, 0, moved);
-    state.currentFrame = 0;
-    renderAll();
-    restartPreviewTimer();
-  }
-
-  function moveFrame(id, direction) {
-    const index = state.frames.findIndex((frame) => frame.id === id);
-    const next = index + direction;
-    if (next < 0 || next >= state.frames.length) return;
-    [state.frames[index], state.frames[next]] = [state.frames[next], state.frames[index]];
+  function reorderAtInsertionIndex(movingIds, insertionIndex) {
+    if (!movingIds?.length || !Number.isInteger(insertionIndex)) return;
+    state.frames = reorderFramesAtInsertion(state.frames, movingIds, insertionIndex);
     state.currentFrame = 0;
     renderAll();
     restartPreviewTimer();
@@ -252,11 +280,10 @@ export function initWebPMaker({ notify = () => {} } = {}) {
 
   function deleteFrame(id) {
     const index = state.frames.findIndex((frame) => frame.id === id);
+    if (index < 0) return;
     const [removed] = state.frames.splice(index, 1);
-    if (!state.frames.some((frame) => frame.objectUrl === removed.objectUrl)) {
-      URL.revokeObjectURL(removed.objectUrl);
-      removed.bitmap.close?.();
-    }
+    state.selectedIds.delete(id);
+    releaseFrameAsset(removed);
     state.currentFrame = Math.min(state.currentFrame, Math.max(0, state.frames.length - 1));
     syncAutoSize();
     renderAll();
@@ -273,9 +300,11 @@ export function initWebPMaker({ notify = () => {} } = {}) {
       }
     });
     state.frames = [];
+    state.selectedIds.clear();
     state.currentFrame = 0;
     state.playing = true;
-    state.draggingId = null;
+    state.draggingIds = [];
+    state.replacingId = null;
     els.fileInput.value = '';
     if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
     state.resultUrl = null;
@@ -286,16 +315,15 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     notify('업로드한 이미지를 모두 삭제했습니다.');
   }
 
-  function applyCommonDelay(input, errorElement, target) {
+  function applyCommonDelay(input, errorElement) {
     const result = validateDelay(input.value);
     if (!result.valid) { input.classList.add('invalid'); errorElement.textContent = result.message; return; }
     input.classList.remove('invalid'); errorElement.textContent = '';
     if (!state.frames.length) return;
-    if (target === 'all') state.frames.forEach((frame) => { frame.delay = result.value; frame.draftDelay = String(result.value); frame.error = ''; });
-    else { const frame = state.frames[state.frames.length - 1]; frame.delay = result.value; frame.draftDelay = String(result.value); frame.error = ''; }
+    state.frames.forEach((frame) => { frame.delay = result.value; frame.draftDelay = String(result.value); frame.error = ''; });
     renderAll();
     restartPreviewTimer();
-    notify(target === 'all' ? '모든 프레임에 DELAY를 적용했습니다.' : '마지막 프레임에 DELAY를 적용했습니다.');
+    notify('모든 프레임에 DELAY를 적용했습니다.');
   }
 
   function updateSummary() {
@@ -514,18 +542,18 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     }
   }
 
-  els.dropZone.addEventListener('click', (event) => { if (event.target !== els.fileInput) els.fileInput.click(); });
+  els.dropZone.addEventListener('click', (event) => { if (![els.fileInput, els.replacementInput].includes(event.target)) els.fileInput.click(); });
   els.dropZone.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); els.fileInput.click(); }
   });
   els.fileInput.addEventListener('change', (event) => addFiles(event.target.files));
+  els.replacementInput.addEventListener('change', (event) => replaceFrameImage(state.replacingId, event.target.files[0]));
   ['dragenter', 'dragover'].forEach((type) => els.dropZone.addEventListener(type, (event) => { event.preventDefault(); els.dropZone.classList.add('dragover'); }));
   ['dragleave', 'drop'].forEach((type) => els.dropZone.addEventListener(type, (event) => { event.preventDefault(); els.dropZone.classList.remove('dragover'); }));
   els.dropZone.addEventListener('drop', (event) => addFiles(event.dataTransfer.files));
   els.sortButton.addEventListener('click', () => { state.frames.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })); state.currentFrame = 0; renderAll(); restartPreviewTimer(); });
   els.deleteAllButton.addEventListener('click', deleteAllFrames);
-  els.applyAll.addEventListener('click', () => applyCommonDelay(els.defaultDelay, els.defaultDelayError, 'all'));
-  els.applyLast.addEventListener('click', () => applyCommonDelay(els.lastDelay, els.lastDelayError, 'last'));
+  els.applyAll.addEventListener('click', () => applyCommonDelay(els.defaultDelay, els.defaultDelayError));
   els.playButton.addEventListener('click', () => { state.playing = !state.playing; restartPreviewTimer(); });
   els.restartButton.addEventListener('click', () => { state.currentFrame = 0; state.playing = true; restartPreviewTimer(); });
   els.previewLoop.addEventListener('change', restartPreviewTimer);

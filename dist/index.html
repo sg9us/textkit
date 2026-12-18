@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./webp.css">
   <link rel="stylesheet" href="./doc-md.css">
-  <link rel="stylesheet" href="./voc.css?v=1.7.2">
+  <link rel="stylesheet" href="./voc.css?v=1.8.0">
   <style>
     :root{--background:#fafafa;--surface:#f7f7f7;--card:#fff;--elevated:#fff;--border:#e5e5e5;--text-primary:#202020;--text-secondary:#737373;--black:#202020;--white:#fff;--g50:#fafafa;--g100:#f3f3f3;--g200:#e5e5e5;--g400:#8c8c8c;--g600:#737373;--g700:#525252;--green:#03b26c;--red:#f04452;--radius:12px;--ease:180ms ease;color-scheme:light}
     :root[data-theme="dark"]{--background:#181818;--surface:#202020;--card:#292929;--elevated:#333;--border:#454545;--text-primary:#f5f5f5;--text-secondary:#a6a6a6;--black:#f5f5f5;--white:#181818;--g50:#202020;--g100:#292929;--g200:#454545;--g400:#7d7d7d;--g600:#a6a6a6;--g700:#d9d9d9;color-scheme:dark}
@@ -85,6 +85,7 @@
       <section class="upload-zone" id="dropZone" role="button" tabindex="0" aria-label="이미지를 클릭하여 선택하거나 이 영역에 드래그하여 추가">
         <div id="uploadCopy"><div><div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m6.5 16 4-4 3 3 2-2 2.5 3"/><path d="M16.5 7.5v5m-2.5-2.5h5"/></svg></div><div class="upload-title">이미지를 놓거나 선택해 주세요</div><div class="upload-note">PNG, JPG/JPEG, 정적 WebP · 여러 파일 선택 가능</div></div></div>
         <input class="sr-only" id="frameFiles" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple>
+        <input class="sr-only" id="frameReplacementFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
       </section>
 
       <div class="webp-workspace" id="webpWorkspace" hidden>
@@ -92,8 +93,6 @@
           <div class="delay-controls">
             <label class="field"><span class="field-label">기본 DELAY (ms)</span><input id="defaultDelay" inputmode="numeric" value="1200"><span class="field-error" id="defaultDelayError"></span></label>
             <button class="apply-delay" id="applyAllDelay" type="button">전체 적용</button>
-            <label class="field"><span class="field-label">마지막 DELAY (ms)</span><input id="lastDelay" inputmode="numeric" value="900"><span class="field-error" id="lastDelayError"></span></label>
-            <button class="apply-delay" id="applyLastDelay" type="button">마지막에 적용</button>
           </div>
           <div class="webp-quickbar-actions"><button class="secondary-small" id="sortFrames" type="button">파일명순 정렬</button><button class="secondary-small danger-small" id="deleteAllFrames" type="button">이미지 전체 삭제</button></div>
         </div>
@@ -188,8 +187,8 @@
   <script src="./js/changelog.js"></script>
   <script src="./js/voc-config.js"></script>
   <script type="module">
-  import { countCharacters, countWithoutWhitespace, normalizeCleanupTypes, transformText } from './js/text-utils.js?v=1.7.2';
-  import { initVoc } from './js/voc.js?v=1.7.2';
+  import { countCharacters, countWithoutWhitespace, normalizeCleanupTypes, transformText } from './js/text-utils.js?v=1.8.0';
+  import { initVoc } from './js/voc.js?v=1.8.0';
   (()=>{
     'use strict';
     const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];

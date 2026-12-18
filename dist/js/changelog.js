@@ -1,5 +1,13 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.8.0',
+    date: '2026-12-18',
+    changes: [
+      'Animated WebP 프레임을 여러 개 선택해 한 번에 순서를 변경할 수 있도록 개선',
+      '프레임별 이미지 교체를 추가하고 마지막 프레임 전용 DELAY 설정을 정리'
+    ]
+  },
+  {
     version: '1.7.2',
     date: '2026-11-26',
     changes: ['공백 정리 유형의 기존 버튼 명칭 복원']
