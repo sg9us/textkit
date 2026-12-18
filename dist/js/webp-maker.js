@@ -1,4 +1,4 @@
-import { reorderFramesAtInsertion } from './webp-frame-utils.js?v=1.9.1';
+import { reorderFramesAtInsertion } from './webp-frame-utils.js?v=1.9.2';
 
 const MIN_DELAY = 20;
 const MAX_DELAY = 60000;
@@ -27,7 +27,7 @@ export function initWebPMaker({ notify = () => {} } = {}) {
   const els = {
     dropZone: $('#dropZone'), fileInput: $('#frameFiles'), replacementInput: $('#frameReplacementFile'),
     uploadCopy: $('#uploadCopy'), workspace: $('#webpWorkspace'), frameList: $('#frameList'),
-    frameSummary: $('#frameSummary'), sortButton: $('#sortFrames'), deleteSelectedButton: $('#deleteSelectedFrames'), deleteAllButton: $('#deleteAllFrames'), defaultDelay: $('#defaultDelay'),
+    frameSummary: $('#frameSummary'), sortButton: $('#sortFrames'), deleteSelectedButton: $('#deleteSelectedFrames'), clearSelectionButton: $('#clearFrameSelection'), deleteAllButton: $('#deleteAllFrames'), defaultDelay: $('#defaultDelay'),
     defaultDelayError: $('#defaultDelayError'), applyAll: $('#applyAllDelay'), previewCanvas: $('#previewCanvas'),
     playButton: $('#previewPlay'), restartButton: $('#previewRestart'), previewStatus: $('#previewStatus'),
     previewLoop: $('#previewLoop'), totalDuration: $('#totalDuration'), sizeMode: $('#sizeMode'),
@@ -169,9 +169,23 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     }
   }
 
+  function updateSelectionActions() {
+    const hasSelection = state.selectedIds.size > 0;
+    els.clearSelectionButton.hidden = !hasSelection;
+    els.deleteSelectedButton.hidden = !hasSelection;
+    els.deleteAllButton.hidden = hasSelection;
+  }
+
+  function clearFrameSelection() {
+    state.selectedIds.clear();
+    els.frameList.querySelectorAll('.frame-card.selected').forEach((card) => card.classList.remove('selected'));
+    els.frameList.querySelectorAll('[data-select-frame]').forEach((input) => { input.checked = false; });
+    updateSelectionActions();
+  }
+
   function renderAll() {
     const hasFrames = state.frames.length > 0;
-    els.deleteSelectedButton.hidden = state.selectedIds.size === 0;
+    updateSelectionActions();
     els.workspace.hidden = !hasFrames;
     els.dropZone.classList.toggle('compact', hasFrames);
     els.dropZone.setAttribute('aria-label', hasFrames ? '이미지 추가. 클릭하여 선택하거나 이 영역에 드래그하여 추가' : '이미지를 클릭하여 선택하거나 이 영역에 드래그하여 추가');
@@ -232,7 +246,7 @@ export function initWebPMaker({ notify = () => {} } = {}) {
         if (event.target.checked) state.selectedIds.add(frame.id);
         else state.selectedIds.delete(frame.id);
         card.classList.toggle('selected', event.target.checked);
-        els.deleteSelectedButton.hidden = state.selectedIds.size === 0;
+        updateSelectionActions();
       });
       const delayInput = card.querySelector('[data-delay]');
       delayInput.addEventListener('input', (event) => { frame.draftDelay = event.target.value; frame.error = ''; event.target.classList.remove('invalid'); card.querySelector('small').textContent = ''; });
@@ -575,6 +589,7 @@ export function initWebPMaker({ notify = () => {} } = {}) {
   ['dragleave', 'drop'].forEach((type) => els.dropZone.addEventListener(type, (event) => { event.preventDefault(); els.dropZone.classList.remove('dragover'); }));
   els.dropZone.addEventListener('drop', (event) => addFiles(event.dataTransfer.files));
   els.sortButton.addEventListener('click', () => { state.frames.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })); state.currentFrame = 0; renderAll(); restartPreviewTimer(); });
+  els.clearSelectionButton.addEventListener('click', clearFrameSelection);
   els.deleteSelectedButton.addEventListener('click', deleteSelectedFrames);
   els.deleteAllButton.addEventListener('click', deleteAllFrames);
   els.applyAll.addEventListener('click', () => applyCommonDelay(els.defaultDelay, els.defaultDelayError));
