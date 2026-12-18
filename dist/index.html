@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./webp.css">
   <link rel="stylesheet" href="./doc-md.css">
-  <link rel="stylesheet" href="./voc.css?v=1.9.3">
+  <link rel="stylesheet" href="./voc.css?v=1.9.4">
   <style>
     :root{--background:#fafafa;--surface:#f7f7f7;--card:#fff;--elevated:#fff;--border:#e5e5e5;--text-primary:#202020;--text-secondary:#737373;--black:#202020;--white:#fff;--g50:#fafafa;--g100:#f3f3f3;--g200:#e5e5e5;--g400:#8c8c8c;--g600:#737373;--g700:#525252;--green:#03b26c;--red:#f04452;--radius:12px;--ease:180ms ease;color-scheme:light}
     :root[data-theme="dark"]{--background:#181818;--surface:#202020;--card:#292929;--elevated:#333;--border:#454545;--text-primary:#f5f5f5;--text-secondary:#a6a6a6;--black:#f5f5f5;--white:#181818;--g50:#202020;--g100:#292929;--g200:#454545;--g400:#7d7d7d;--g600:#a6a6a6;--g700:#d9d9d9;color-scheme:dark}
@@ -36,7 +36,7 @@
     dialog{width:min(480px,calc(100% - 32px));border:1px solid var(--g200);border-radius:16px;padding:0;box-shadow:0 18px 60px rgba(0,0,0,.28);color:var(--black);background:var(--white)}dialog::backdrop{background:rgba(0,0,0,.55)}.modal{padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.modal h2{margin:0;font-size:19px}.close{border:0;background:transparent;color:var(--g600);font-size:24px;line-height:1}.form-group{display:grid;gap:8px;margin-bottom:18px}.form-label{font-size:13px;font-weight:700}.file-row{display:flex;align-items:center}.file-row input{min-width:0;flex:1;border-radius:9px 0 0 9px}.suffix{height:42px;padding:0 12px;display:flex;align-items:center;background:var(--g100);border:1px solid var(--g200);border-left:0;border-radius:0 9px 9px 0;color:var(--g600);font-size:14px}.radio-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.radio-card{position:relative}.radio-card input{position:absolute;opacity:0}.radio-card span{height:44px;border:1px solid var(--g200);border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--g700)}.radio-card input:checked+span{border-color:var(--black);background:var(--black);color:var(--white)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}.modal-btn{height:44px;border-radius:9px;padding:0 17px;font-weight:700;border:1px solid var(--g200);background:var(--white);color:var(--black)}.modal-btn.primary{border-color:var(--black);background:var(--black);color:var(--white)}.switch-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0 18px}.switch-row+.switch-row{border-top:1px solid var(--g200);padding-top:18px}.switch{position:relative;width:48px;height:28px}.switch input{opacity:0}.slider{position:absolute;inset:0;border-radius:99px;background:var(--g200);transition:background var(--ease)}.slider:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:var(--white);transition:transform var(--ease),background var(--ease);box-shadow:0 1px 4px rgba(0,0,0,.28)}.switch input:checked+.slider{background:var(--black)}.switch input:checked+.slider:before{transform:translateX(20px)}.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--g200));background:var(--white)}.privacy-note{font-size:12px;line-height:1.55;color:var(--g600);background:var(--g50);padding:12px;border-radius:9px}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:11px 15px;border-radius:9px;background:var(--black);color:var(--white);font-size:13px;font-weight:600;transition:all var(--ease);z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
     @media(max-width:620px){.shell{width:min(100% - 24px,860px);padding-bottom:28px}.header{height:64px}.toolbar{margin-top:6px;align-items:stretch;flex-direction:column}.toolbar-actions{justify-content:flex-end}.editor{height:320px;padding:16px;font-size:15px}.stats{align-items:flex-start;flex-wrap:wrap;gap:14px}.counts{width:100%;justify-content:space-between;gap:12px}.limit{width:100%}.limit-label{text-align:left}.tool-grid{flex-wrap:wrap}.replace-box{grid-template-columns:1fr}.primary-actions{grid-template-columns:minmax(0,1.7fr) minmax(116px,1fr)}.text-actions{grid-template-columns:1fr 1fr}.text-actions:not(.main-text-actions) .cleanup-btn{grid-column:1/-1}.main-text-actions{grid-template-columns:minmax(120px,1fr) minmax(140px,1.5fr)}.action{height:50px;font-size:14px}.result-head{align-items:flex-start;gap:10px;flex-direction:column}.radio-list{grid-template-columns:1fr}.updates-page{margin-top:4px}.updates-intro h1{font-size:24px}.update-card{padding:17px 16px}.update-date{width:100%;margin-left:0}.update-changes{font-size:13px}}
   </style>
-  <link rel="stylesheet" href="./theme.css?v=1.9.3">
+  <link rel="stylesheet" href="./theme.css?v=1.9.4">
 </head>
 <body>
   <main class="shell">
@@ -189,8 +189,8 @@
   <script src="./js/changelog.js"></script>
   <script src="./js/voc-config.js"></script>
   <script type="module">
-  import { countCharacters, countWithoutWhitespace, normalizeCleanupTypes, transformText } from './js/text-utils.js?v=1.9.3';
-  import { initVoc } from './js/voc.js?v=1.9.3';
+  import { countCharacters, countWithoutWhitespace, normalizeCleanupTypes, transformText } from './js/text-utils.js?v=1.9.4';
+  import { initVoc } from './js/voc.js?v=1.9.4';
   (()=>{
     'use strict';
     const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];

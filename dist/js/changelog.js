@@ -1,5 +1,12 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '1.9.4',
+    date: '2026-12-18',
+    changes: [
+      '기본 DELAY 입력을 정렬·삭제 버튼과 같은 줄에 오른쪽 정렬로 배치하고 입력칸 너비를 축소'
+    ]
+  },
+  {
     version: '1.9.3',
     date: '2026-12-18',
     changes: [

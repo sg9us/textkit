@@ -33,3 +33,7 @@
 :root:not([data-theme="dark"]) .danger-small:hover{background:var(--g50);border-color:var(--g200)}
 .frame-card{cursor:grab}.frame-card.dragging,.frame-card:active{cursor:grabbing}
 .frame-card button,.frame-card label,.frame-card input[type="checkbox"]{cursor:pointer}.frame-card input:not([type="checkbox"]){cursor:text}
+.webp-quickbar{justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.webp-quickbar>.delay-controls{flex:0 0 auto;width:auto;margin:0;grid-template-columns:auto 112px auto;align-items:center}
+.webp-quickbar-actions{width:auto;justify-content:flex-end}
+@media(max-width:620px){.webp-quickbar{align-items:stretch}.webp-quickbar>.delay-controls{width:100%;grid-template-columns:auto minmax(0,1fr) auto}.webp-quickbar-actions{width:100%}}
