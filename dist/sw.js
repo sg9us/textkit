@@ -1,11 +1,12 @@
 const CACHE_PREFIX = 'textkit-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v1.8.3`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.9.0`;
 const APP_SHELL = [
   './',
   './index.html',
   './webp.css',
   './doc-md.css',
   './voc.css',
+  './theme.css',
   './js/config.js',
   './js/changelog.js',
   './js/voc-config.js',

@@ -1,5 +1,5 @@
-import { documentToMarkdown } from './markdown.js?v=1.8.3';
-import { countCharacters, getEditorPlainText } from './text-utils.js?v=1.8.3';
+import { documentToMarkdown } from './markdown.js?v=1.9.0';
+import { countCharacters, getEditorPlainText } from './text-utils.js?v=1.9.0';
 
 let initialized = false;
 let controller = null;
