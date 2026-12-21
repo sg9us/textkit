@@ -1,5 +1,14 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '2.1.0',
+    date: '2026-12-21',
+    changes: [
+      '이미지의 생성 프롬프트·EXIF·위치 정보와 숨겨진 알파 데이터를 브라우저 안에서 제거하는 도구 추가',
+      'PNG·JPG·정적 WebP 다중 처리와 개별 PNG 및 전체 ZIP 저장 지원',
+      'Animated WebP와 APNG를 감지해 프레임 손실 전에 처리를 중단하도록 안전성 강화'
+    ]
+  },
+  {
     version: '2.0.0',
     date: '2026-12-18',
     changes: [

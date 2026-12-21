@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="글자수 확인, 텍스트 정리와 Animated WebP 제작을 한 화면에서 처리하는 업무용 도구">
+  <meta name="description" content="텍스트 정리, Animated WebP 제작, 이미지 메타데이터 제거와 Markdown 저장을 한 화면에서 처리하는 업무용 도구">
   <meta name="application-version" content="">
   <meta name="theme-color" content="#fafafa">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Textkit">
   <meta property="og:title" content="Textkit — 업무용 텍스트 유틸리티">
-  <meta property="og:description" content="글자수 확인, 텍스트 정리와 Animated WebP 제작을 한 화면에서 처리하는 업무용 도구">
+  <meta property="og:description" content="텍스트 정리, Animated WebP 제작, 이미지 메타데이터 제거와 Markdown 저장을 한 화면에서 처리하는 업무용 도구">
   <meta property="og:url" content="https://sg9us.github.io/textkit/">
   <meta property="og:image" content="https://sg9us.github.io/textkit/icons/icon-512.png">
   <meta property="og:image:type" content="image/png">
@@ -22,22 +22,23 @@
   <meta property="og:image:alt" content="Textkit 아이콘">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:image" content="https://sg9us.github.io/textkit/icons/icon-512.png">
-  <script src="./js/theme-boot.js?v=2.0.0"></script>
+  <script src="./js/theme-boot.js?v=2.1.0"></script>
   <title>Textkit — 업무용 텍스트 유틸리티</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <!-- Order matters: component sheets, then shared layout, then theme overrides. -->
-  <link rel="stylesheet" href="./css/tokens.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/webp.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/doc-md.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/voc.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/base.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/text-tool.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/updates.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/settings.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/dark.css?v=2.0.0">
-  <link rel="stylesheet" href="./css/themes.css?v=2.0.0">
+  <link rel="stylesheet" href="./css/tokens.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/webp.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/metadata-cleaner.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/doc-md.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/voc.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/base.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/text-tool.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/updates.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/settings.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/dark.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/themes.css?v=2.1.0">
 </head>
 <body>
   <main class="shell">
@@ -62,6 +63,7 @@
     <nav class="tabs" role="tablist" aria-label="Textkit 도구">
       <button class="tab active" id="textTab" role="tab" aria-selected="true" aria-controls="textPanel">공백 제거</button>
       <button class="tab" id="webpTab" role="tab" aria-selected="false" aria-controls="webpPanel">Animated WebP</button>
+      <button class="tab" id="metadataTab" role="tab" aria-selected="false" aria-controls="metadataPanel">메타데이터 제거</button>
       <button class="tab" id="docTab" role="tab" aria-selected="false" aria-controls="docPanel">.md 파일로 저장</button>
     </nav>
 
@@ -136,6 +138,25 @@
       </div>
     </section>
 
+    <section class="tab-panel metadata-panel" id="metadataPanel" role="tabpanel" aria-labelledby="metadataTab" hidden>
+      <div class="metadata-intro"><h1>이미지 메타데이터 제거</h1><p>이미지에 포함된 생성 프롬프트와 메타데이터를 제거하세요.</p></div>
+      <div class="metadata-warning" id="metadataWarning" role="alert" hidden></div>
+      <section class="metadata-upload" id="metadataDrop" role="button" tabindex="0" aria-label="이미지를 클릭하여 선택하거나 이 영역에 드래그하여 메타데이터 제거">
+        <div><div class="metadata-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m6.5 16 4-4 3 3 2-2 2.5 3"/><path d="M16.5 7.5v5m-2.5-2.5h5"/></svg></div><div class="metadata-upload-title">이미지를 놓거나 선택해 주세요</div><div class="metadata-upload-note">PNG, JPG/JPEG, 정적 WebP · 여러 파일 선택 가능</div><button class="metadata-pick" id="metadataPick" type="button">이미지 선택</button></div>
+        <input id="metadataFiles" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden>
+      </section>
+      <div class="metadata-conversion-note"><span class="metadata-note-badge">PNG 저장</span><span>메타데이터 없이 8비트 PNG로 다시 저장합니다. 16비트 PNG는 8비트로 변환되며 JPG·WebP는 용량이나 색상 표현이 달라질 수 있습니다. Animated WebP와 APNG는 처리하지 않습니다.</span></div>
+      <section class="metadata-card" aria-label="메타데이터 제거 결과">
+        <div class="metadata-card-head"><h2 class="metadata-card-title">처리 결과 <span id="metadataCount">0</span>개</h2><div class="metadata-card-actions"><button class="metadata-zip" id="metadataZip" type="button" disabled>전체 ZIP 저장</button><button class="metadata-clear" id="metadataClear" type="button" disabled>목록 비우기</button></div></div>
+        <div class="metadata-summary" aria-live="polite"><span>완료 <strong id="metadataSuccess">0</strong></span><span>실패 <strong id="metadataFailure">0</strong></span></div>
+        <p class="metadata-status" id="metadataStatus" role="status" aria-live="polite">이미지를 선택하면 자동으로 처리합니다.</p>
+        <progress class="metadata-progress" id="metadataProgress" value="0" max="1" aria-label="이미지 처리 진행률" hidden></progress>
+        <p class="metadata-empty" id="metadataEmpty">처리가 끝난 이미지는 여기에서 저장할 수 있습니다.</p>
+        <ul class="metadata-results" id="metadataList" aria-label="파일별 처리 결과"></ul>
+      </section>
+      <p class="metadata-privacy">파일당 64MB · 최대 2,500만 화소 · 목록 100개 · 결과 합계 256MB까지 지원합니다. 모든 처리는 브라우저 안에서 이루어지며 원본 파일은 변경하거나 서버로 전송하지 않습니다.</p>
+    </section>
+
     <section class="tab-panel doc-panel" id="docPanel" role="tabpanel" aria-labelledby="docTab" hidden>
       <div class="doc-intro"><h1>.md 파일로 저장</h1><p>복사한 텍스트를 마크다운 서식 그대로 확인하고, .md 파일로 저장하세요.</p></div>
 
@@ -189,6 +210,6 @@
   <script src="./js/config.js"></script>
   <script src="./js/changelog.js"></script>
   <script src="./js/voc-config.js"></script>
-  <script type="module" src="./js/app.js?v=2.0.0"></script>
+  <script type="module" src="./js/app.js?v=2.1.0"></script>
 </body>
 </html>

@@ -4,9 +4,9 @@ import {
   countWithoutWhitespace,
   normalizeCleanupTypes,
   transformText,
-} from "./text-utils.js?v=2.0.0";
-import { initVoc } from "./voc.js?v=2.0.0";
-import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.0.0";
+} from "./text-utils.js?v=2.1.0";
+import { initVoc } from "./voc.js?v=2.1.0";
+import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.1.0";
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s),
@@ -42,6 +42,7 @@ import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.0.0";
     pipWindow = null,
     toastTimer,
     webpLoaded = false,
+    metadataLoaded = false,
     docLoaded = false,
     docController = null,
     currentTab = "text";
@@ -272,6 +273,7 @@ import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.0.0";
     const tabs = {
       text: ["#textTab", "#textPanel"],
       webp: ["#webpTab", "#webpPanel"],
+      metadata: ["#metadataTab", "#metadataPanel"],
       doc: ["#docTab", "#docPanel"],
     };
     Object.entries(tabs).forEach(([name, [tab, panel]]) => {
@@ -280,9 +282,10 @@ import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.0.0";
       $(tab).classList.toggle("active", active);
       $(tab).setAttribute("aria-selected", String(active));
     });
-    $("#pipBtn").disabled = target === "webp" || !pipSupported;
+    const pipUnavailable = target === "webp" || target === "metadata";
+    $("#pipBtn").disabled = pipUnavailable || !pipSupported;
     $("#pipBtn").title =
-      target === "webp"
+      pipUnavailable
         ? "미니창은 공백 제거와 .md 파일 저장 탭에서 사용할 수 있습니다."
         : pipSupported
           ? "미니창 열기"
@@ -295,6 +298,18 @@ import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.0.0";
       } catch (error) {
         notify(
           "Animated WebP 모듈을 불러오지 못했습니다. localhost로 실행해 주세요.",
+        );
+        console.error(error);
+      }
+    }
+    if (target === "metadata" && !metadataLoaded) {
+      try {
+        const module = await import(`./metadata-cleaner.js?v=${APP_VERSION}`);
+        module.initMetadataCleaner({ notify });
+        metadataLoaded = true;
+      } catch (error) {
+        notify(
+          "이미지 메타데이터 제거 모듈을 불러오지 못했습니다. localhost로 실행해 주세요.",
         );
         console.error(error);
       }
@@ -609,6 +624,7 @@ ${PIP_STYLES}</style>`;
   $("#pipBtn").addEventListener("click", openPip);
   $("#textTab").addEventListener("click", () => switchTab("text"));
   $("#webpTab").addEventListener("click", () => switchTab("webp"));
+  $("#metadataTab").addEventListener("click", () => switchTab("metadata"));
   $("#docTab").addEventListener("click", () => switchTab("doc"));
   taskType.value = localStorage.getItem("textkit.taskType") || "character";
   $("#autosave").checked = state.autosave;

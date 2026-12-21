@@ -1,6 +1,6 @@
 # Textkit
 
-글자수 확인과 텍스트 정리, Animated WebP 제작, 서식 문서의 Markdown 변환을 제공하는 개인용 브라우저 업무 도구입니다. 텍스트와 이미지는 외부 서버로 전송하지 않고 브라우저 안에서 처리합니다.
+글자수 확인과 텍스트 정리, Animated WebP 제작, 이미지 메타데이터 제거, 서식 문서의 Markdown 변환을 제공하는 개인용 브라우저 업무 도구입니다. 텍스트와 이미지는 외부 서버로 전송하지 않고 브라우저 안에서 처리합니다.
 
 ## 실행
 
@@ -12,7 +12,7 @@
 python3 -m http.server 8080 --directory dist
 ```
 
-Animated WebP와 .md 파일 저장 모듈의 동적 로딩, Document PiP와 시스템 파일 저장 기능을 안정적으로 사용하려면 localhost 실행을 권장합니다.
+Animated WebP, 이미지 메타데이터 제거와 .md 파일 저장 모듈의 동적 로딩, Document PiP와 시스템 파일 저장 기능을 안정적으로 사용하려면 localhost 실행을 권장합니다.
 
 ### macOS에서 가장 쉽게 localhost로 열기
 
@@ -44,7 +44,7 @@ PWA 설치와 오프라인 사용은 배포된 HTTPS 주소 또는 `localhost`�
 
 ### 오프라인과 업데이트
 
-- 최초 온라인 접속 시 세 탭의 HTML·CSS·JavaScript, WebP 인코더, 문서 변환기, manifest와 아이콘을 캐시합니다.
+- 최초 온라인 접속 시 네 탭의 HTML·CSS·JavaScript, WebP 인코더, 이미지 정리 Worker, 문서 변환기, manifest와 아이콘을 캐시합니다.
 - WebP 생성에는 외부 CDN 라이브러리를 사용하지 않으며 필수 인코딩 코드가 `dist/js/webp-maker.js`에 포함되어 있어 오프라인 캐시가 가능합니다.
 - 온라인에서는 네트워크 응답을 우선 사용하고, 연결이 끊겼을 때 캐시를 사용합니다.
 - 새 버전의 Service Worker가 설치되면 이전 `textkit-shell-*` 캐시를 삭제합니다. 페이지를 다시 열거나 새로고침하면 새 버전이 적용됩니다.
@@ -55,7 +55,7 @@ PWA 설치와 오프라인 사용은 배포된 HTTPS 주소 또는 `localhost`�
 ### 파일 구조
 
 - `dist/index.html`: 마크업만 포함합니다.
-- `dist/css/`: `tokens.css`(테마 토큰) → 도구별 스타일(`webp`, `doc-md`, `voc`, `text-tool`) → 공통 레이아웃(`base`, `updates`, `settings`) → 테마 덮어쓰기(`dark`, `themes`) 순서로 불러오며, 이 순서가 우선순위를 결정합니다.
+- `dist/css/`: `tokens.css`(테마 토큰) → 도구별 스타일(`webp`, `metadata-cleaner`, `doc-md`, `voc`, `text-tool`) → 공통 레이아웃(`base`, `updates`, `settings`) → 테마 덮어쓰기(`dark`, `themes`) 순서로 불러오며, 이 순서가 우선순위를 결정합니다.
 - `dist/js/theme-boot.js`: 테마 목록의 단일 정의. 첫 화면이 그려지기 전에 저장된 테마를 적용합니다.
 - `dist/js/app.js`: 공백 제거 도구, 탭, 설정, 미니창, 업데이트 내역 등 메인 앱 로직.
 - `dist/js/pip-view.js`: 미니창 마크업과 전용 스타일.
@@ -94,6 +94,16 @@ PWA 설치와 오프라인 사용은 배포된 HTTPS 주소 또는 `localhost`�
 - Animated WebP 입력은 조용히 첫 프레임만 쓰지 않고 명확히 거부
 
 WebP 컨테이너 구성은 [Google WebP Container Specification](https://developers.google.com/speed/webp/docs/riff_container)을 따릅니다.
+
+### 이미지 메타데이터 제거
+
+- PNG, JPG/JPEG, 정적 WebP 다중 업로드와 드래그 앤 드롭
+- 업로드 즉시 생성 프롬프트, EXIF·위치 정보와 알파 채널에 숨겨진 데이터를 제거
+- 해상도를 유지한 8비트 PNG로 재인코딩하며 원본 파일은 변경하지 않음
+- 파일별 PNG 저장과 완료 결과 전체 ZIP 저장
+- Animated WebP와 APNG를 감지해 프레임 손실 전에 처리 중단
+- 파일당 64MB, 최대 2,500만 화소·한 변 16,384px, 목록 100개, 결과 합계 256MB 제한
+- Web Worker에서 처리하며 파일을 외부 서버로 전송하지 않음
 
 ### .md 파일로 저장
 
@@ -140,6 +150,7 @@ VOC 제보 내용과 자동 생성 닉네임은 공개 게시판에 표시되며
 ## 브라우저 제약
 
 - Animated WebP 생성에는 Canvas WebP 인코딩과 ES 모듈을 지원하는 최신 브라우저가 필요합니다.
+- 이미지 메타데이터 제거에는 Web Worker, OffscreenCanvas, CompressionStream/DecompressionStream과 createImageBitmap을 지원하는 최신 Chrome 또는 Edge가 필요합니다.
 - 큰 이미지나 많은 프레임은 메모리 사용량과 인코딩 시간이 증가합니다. 출력은 한 변 최대 4,096px, 총 16,777,216픽셀로 제한합니다.
 - 시스템 저장 창은 File System Access API 지원 브라우저에서 사용합니다. 미지원 환경에서는 일반 다운로드가 실행됩니다.
 
@@ -194,6 +205,8 @@ GitHub 저장소를 Cloudflare Pages에 연결할 때 다음 값을 사용합니
 
 ## 버전
 
+- `v2.1.0` — 이미지 생성 프롬프트·EXIF·위치 정보와 숨겨진 알파 데이터를 제거하고 PNG·ZIP으로 저장하는 도구 추가
+- `v2.0.0` — 화면 구성 코드를 파일별로 분리하고 테마·DELAY UI 안정성 개선
 - `v1.8.3` — 기본 DELAY 입력 필드만 채움색을 사용하도록 배경 범위 수정
 - `v1.8.2` — 기본 DELAY 바깥 박스를 제거하고 입력칸 채움 스타일로 정리
 - `v1.8.1` — Animated WebP 미리보기·프레임 좌우 배치 변경, 선택 이미지 삭제와 기본 DELAY 가로 배치 추가
