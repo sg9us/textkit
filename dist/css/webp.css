@@ -58,6 +58,34 @@
   color: var(--g600);
   line-height: 1.55;
 }
+.webp-import-progress {
+  margin: 10px 0 0;
+}
+.webp-import-progress[hidden] {
+  display: none;
+}
+.webp-import-progress-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--g100);
+}
+.webp-import-progress-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--black);
+  transition: width var(--ease);
+}
+.webp-import-progress p {
+  margin: 7px 0 0;
+  color: var(--g600);
+  font-size: 12px;
+}
+.webp-import-progress p.error {
+  color: var(--red);
+}
 .secondary-small,
 .frame-icon-btn {
   border: 1px solid var(--g200);
@@ -586,9 +614,16 @@
   margin: 0;
   accent-color: var(--black);
 }
-.replace-image-btn {
-  min-height: 30px;
+.frame-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 10px;
+  flex-wrap: wrap;
+}
+.replace-image-btn,
+.save-frame-btn {
+  min-height: 30px;
   border: 1px solid var(--g200);
   border-radius: 7px;
   background: var(--white);
@@ -597,11 +632,13 @@
   font-weight: 650;
   padding: 0 9px;
 }
-.replace-image-btn:hover {
+.replace-image-btn:hover,
+.save-frame-btn:hover {
   background: var(--g50);
   color: var(--black);
 }
-:root[data-theme="dark"] .replace-image-btn {
+:root[data-theme="dark"] .replace-image-btn,
+:root[data-theme="dark"] .save-frame-btn {
   background: var(--card);
   border-color: var(--border);
   color: var(--text-primary);

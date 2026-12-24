@@ -1,5 +1,14 @@
 window.TEXTKIT_CHANGELOG = Object.freeze([
   {
+    version: '2.2.0',
+    date: '2026-12-24',
+    changes: [
+      'Animated WebP 파일을 업로드하면 전체 프레임을 분리해 기존 편집 목록에 추가',
+      '프레임별 PNG 저장과 현재 순서대로 전체 프레임 ZIP 저장 지원',
+      '프레임 위치·합성·투명도와 개별 DELAY를 보존해 다시 편집하고 WebP로 저장'
+    ]
+  },
+  {
     version: '2.1.0',
     date: '2026-12-21',
     changes: [

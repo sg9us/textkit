@@ -78,7 +78,9 @@ PWA 설치와 오프라인 사용은 배포된 HTTPS 주소 또는 `localhost`�
 
 ### Animated WebP
 
-- PNG, JPG/JPEG, 정적 WebP 다중 업로드와 드래그 앤 드롭
+- PNG, JPG/JPEG, 정적·Animated WebP 다중 업로드와 드래그 앤 드롭
+- Animated WebP의 프레임을 화면 크기의 PNG로 분리하며 위치·투명도·합성 상태와 개별 DELAY를 유지
+- 프레임별 PNG 저장 및 현재 목록 순서를 반영한 전체 프레임 ZIP 저장
 - 클릭과 드래그 앤 드롭을 하나로 합친 이미지 추가 영역, 확인 후 전체 이미지 삭제
 - 양 끝을 포함한 블록 사이 삽입선 드래그, 위로/아래로 버튼, 파일명순 정렬을 통한 프레임 순서 변경
 - 프레임 복제·삭제와 프레임별 DELAY 보존
@@ -91,7 +93,7 @@ PWA 설치와 오프라인 사용은 배포된 HTTPS 주소 또는 `localhost`�
 - 품질, 무한/지정 횟수 반복, 파일명 설정
 - 왼쪽 정렬된 반복·파일명 설정과 출력 설정 바로 위의 `WebP 생성 및 저장` 영역
 - 실제 `VP8X + ANIM + ANMF` 구조의 Animated WebP 생성 및 자체 구조 검증
-- Animated WebP 입력은 조용히 첫 프레임만 쓰지 않고 명확히 거부
+- 분리한 프레임은 기존 순서 변경·교체·복제·삭제 및 WebP 재제작에 사용 가능
 
 WebP 컨테이너 구성은 [Google WebP Container Specification](https://developers.google.com/speed/webp/docs/riff_container)을 따릅니다.
 
@@ -205,6 +207,7 @@ GitHub 저장소를 Cloudflare Pages에 연결할 때 다음 값을 사용합니
 
 ## 버전
 
+- `v2.2.0` — Animated WebP 전체 프레임 분리·편집, 개별 PNG와 순서별 ZIP 저장 추가
 - `v2.1.0` — 이미지 생성 프롬프트·EXIF·위치 정보와 숨겨진 알파 데이터를 제거하고 PNG·ZIP으로 저장하는 도구 추가
 - `v2.0.0` — 화면 구성 코드를 파일별로 분리하고 테마·DELAY UI 안정성 개선
 - `v1.8.3` — 기본 DELAY 입력 필드만 채움색을 사용하도록 배경 범위 수정

@@ -4,9 +4,9 @@ import {
   countWithoutWhitespace,
   normalizeCleanupTypes,
   transformText,
-} from "./text-utils.js?v=2.1.0";
-import { initVoc } from "./voc.js?v=2.1.0";
-import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.1.0";
+} from "./text-utils.js?v=2.2.0";
+import { initVoc } from "./voc.js?v=2.2.0";
+import { PIP_MARKUP, PIP_STYLES } from "./pip-view.js?v=2.2.0";
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s),

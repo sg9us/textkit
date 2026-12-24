@@ -1,4 +1,5 @@
-import { reorderFramesAtInsertion } from './webp-frame-utils.js?v=2.1.0';
+import { reorderFramesAtInsertion } from './webp-frame-utils.js?v=2.2.0';
+import { createStoredZip, extractAnimatedWebPFrames, frameZipName, isAnimatedWebP } from './webp-animation.js?v=2.2.0';
 
 const MIN_DELAY = 20;
 const MAX_DELAY = 60000;
@@ -36,7 +37,9 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     qualityValue: $('#qualityValue'), loopInfinite: $('#loopInfinite'), loopCount: $('#loopCount'),
     outputName: $('#webpFileName'), generateButton: $('#generateWebp'), progressBar: $('#encodeProgressBar'),
     encodeStatus: $('#encodeStatus'), result: $('#webpResult'), resultImage: $('#webpResultImage'),
-    resultMeta: $('#webpResultMeta'), resultDownload: $('#webpResultDownload')
+    resultMeta: $('#webpResultMeta'), resultDownload: $('#webpResultDownload'),
+    importProgress: $('#webpImportProgress'), importProgressBar: $('#webpImportProgressBar'),
+    importStatus: $('#webpImportStatus'), saveFramesZip: $('#saveFramesZip')
   };
 
   const uploadIcon = '<div class="upload-icon compact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m6.5 16 4-4 3 3 2-2 2.5 3"/><path d="M16.5 7.5v5m-2.5-2.5h5"/></svg></div>';
@@ -91,18 +94,22 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     return (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
   }
 
-  function isAnimatedWebP(buffer) {
-    const bytes = new Uint8Array(buffer);
-    if (bytes.length < 20 || readFourCC(bytes, 0) !== 'RIFF' || readFourCC(bytes, 8) !== 'WEBP') return false;
-    let offset = 12;
-    while (offset + 8 <= bytes.length) {
-      const type = readFourCC(bytes, offset);
-      const size = readU32(bytes, offset + 4);
-      if (type === 'ANIM' || type === 'ANMF') return true;
-      if (type === 'VP8X' && size >= 1 && (bytes[offset + 8] & 0x02)) return true;
-      offset += 8 + size + (size & 1);
-    }
-    return false;
+  function setImportProgress(message = '', percent = 0, type = '') {
+    els.importStatus.textContent = message;
+    els.importStatus.className = type;
+    els.importProgress.hidden = !message;
+    els.importProgressBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+  }
+
+  async function decodeUploadFile(file) {
+    if (!isSupportedFile(file)) throw new Error('지원하지 않는 형식입니다.');
+    if (!(/\.webp$/i.test(file.name) || file.type === 'image/webp')) return [await decodeFrameFile(file)];
+    const buffer = await file.arrayBuffer();
+    if (!isAnimatedWebP(buffer)) return [await decodeFrameFile(file)];
+    setImportProgress(`${file.name} · 애니메이션 프레임을 확인하고 있습니다.`, 2);
+    return extractAnimatedWebPFrames(file, {
+      onProgress: (current, total) => setImportProgress(`${file.name} · ${current} / ${total} 프레임 분리 중`, Math.round((current / total) * 100))
+    });
   }
 
   async function addFiles(fileList) {
@@ -114,15 +121,20 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     const errors = [];
     for (const file of files) {
       try {
-        const asset = await decodeFrameFile(file);
-        state.frames.push({
-          id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,
-          ...asset,
-          delay: 1200,
-          draftDelay: '1200',
-          error: ''
+        setImportProgress(`${file.name} · 파일을 읽고 있습니다.`, Math.round((added / Math.max(1, files.length)) * 100));
+        const assets = await decodeUploadFile(file);
+        const animated = assets.length > 1 || assets[0]?.delay !== undefined;
+        assets.forEach((asset) => {
+          const delay = animated ? asset.delay : 1200;
+          state.frames.push({
+            id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+            ...asset,
+            delay,
+            draftDelay: String(delay),
+            error: ''
+          });
         });
-        added += 1;
+        added += assets.length;
       } catch (error) {
         errors.push(`${file.name}: ${error.message || '이미지를 읽을 수 없습니다.'}`);
       }
@@ -137,7 +149,11 @@ export function initWebPMaker({ notify = () => {} } = {}) {
       startPreview();
       notify(`${added}개 프레임을 추가했습니다.`);
     }
-    if (errors.length) setEncodeStatus(errors.join(' '), 'error');
+    if (errors.length) {
+      const message = errors.join(' ');
+      setImportProgress(message, 0, 'error');
+      setEncodeStatus(message, 'error');
+    } else setImportProgress('', 0);
   }
 
   async function replaceFrameImage(id, file) {
@@ -147,6 +163,7 @@ export function initWebPMaker({ notify = () => {} } = {}) {
       const asset = await decodeFrameFile(file);
       const previous = { bitmap: frame.bitmap, objectUrl: frame.objectUrl };
       Object.assign(frame, asset);
+      delete frame.pngBlob;
       releaseFrameAsset(previous, frame.id);
       syncAutoSize();
       renderAll();
@@ -190,8 +207,8 @@ export function initWebPMaker({ notify = () => {} } = {}) {
     els.dropZone.classList.toggle('compact', hasFrames);
     els.dropZone.setAttribute('aria-label', hasFrames ? '이미지 추가. 클릭하여 선택하거나 이 영역에 드래그하여 추가' : '이미지를 클릭하여 선택하거나 이 영역에 드래그하여 추가');
     els.uploadCopy.innerHTML = hasFrames
-      ? `<div class="upload-compact-copy">${uploadIcon}<div><div class="upload-title">이미지 추가</div><div class="upload-note">PNG, JPG, 정적 WebP · 현재 ${state.frames.length}개</div></div></div>`
-      : `<div>${uploadIcon}<div class="upload-title">이미지를 놓거나 선택해 주세요</div><div class="upload-note">PNG, JPG/JPEG, 정적 WebP · 여러 파일 선택 가능</div></div>`;
+      ? `<div class="upload-compact-copy">${uploadIcon}<div><div class="upload-title">이미지 추가</div><div class="upload-note">PNG, JPG, WebP 애니메이션 · 현재 ${state.frames.length}개</div></div></div>`
+      : `<div>${uploadIcon}<div class="upload-title">이미지를 놓거나 선택해 주세요</div><div class="upload-note">PNG, JPG/JPEG, 정적·Animated WebP · 여러 파일 선택 가능</div></div>`;
     if (!hasFrames) return;
     renderFrames();
     updateSummary();
@@ -210,7 +227,7 @@ export function initWebPMaker({ notify = () => {} } = {}) {
         <div class="frame-info">
           <div class="frame-name" title="${escapeHTML(frame.name)}">${escapeHTML(frame.name)}</div>
           <div class="frame-size">${frame.width} × ${frame.height} · ${formatBytes(frame.file.size)}</div>
-          <button class="replace-image-btn" type="button" data-replace-image>이미지 교체</button>
+          <div class="frame-inline-actions"><button class="replace-image-btn" type="button" data-replace-image>이미지 교체</button><button class="save-frame-btn" type="button" data-save-frame>PNG 저장</button></div>
         </div>
         <label class="delay-field"><span class="sr-only">${index + 1}번 프레임 DELAY</span><input inputmode="numeric" value="${escapeHTML(frame.draftDelay)}" data-delay aria-label="${index + 1}번 프레임 DELAY (ms)" class="${frame.error ? 'invalid' : ''}"><small>${escapeHTML(frame.error)}</small></label>
         <div class="frame-actions"><button class="frame-icon-btn" type="button" data-duplicate aria-label="${index + 1}번 프레임 복제" title="복제"><svg class="frame-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="10" height="10" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="frame-icon-btn danger" type="button" data-delete aria-label="${index + 1}번 프레임 삭제" title="삭제">×</button></div>
@@ -255,7 +272,76 @@ export function initWebPMaker({ notify = () => {} } = {}) {
       card.querySelector('[data-duplicate]').addEventListener('click', () => duplicateFrame(frame.id));
       card.querySelector('[data-delete]').addEventListener('click', () => deleteFrame(frame.id));
       card.querySelector('[data-replace-image]').addEventListener('click', () => { state.replacingId = frame.id; els.replacementInput.click(); });
+      card.querySelector('[data-save-frame]').addEventListener('click', () => saveFrameAsPng(frame, Number(card.dataset.frameIndex)));
     });
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG 파일을 만들지 못했습니다.')), 'image/png'));
+  }
+
+  async function frameToPngBlob(frame) {
+    if (frame.pngBlob) return frame.pngBlob;
+    const canvas = document.createElement('canvas');
+    canvas.width = frame.width;
+    canvas.height = frame.height;
+    canvas.getContext('2d').drawImage(frame.bitmap, 0, 0);
+    frame.pngBlob = await canvasToPngBlob(canvas);
+    return frame.pngBlob;
+  }
+
+  function triggerDownload(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  async function saveFrameAsPng(frame, index) {
+    if (state.encoding || state.pendingUploads) return;
+    try {
+      const blob = await frameToPngBlob(frame);
+      triggerDownload(blob, frameZipName(frame, index, state.frames.length));
+      notify(`${index + 1}번 프레임 PNG 저장을 시작했습니다.`);
+    } catch (error) {
+      setEncodeStatus(`PNG 저장 실패: ${error.message}`, 'error');
+    }
+  }
+
+  async function saveAllFramesZip() {
+    if (!state.frames.length || state.encoding || state.pendingUploads) return;
+    state.encoding = true;
+    els.saveFramesZip.disabled = true;
+    els.workspace.inert = true;
+    els.dropZone.inert = true;
+    setEncodeStatus('프레임 PNG를 준비하고 있습니다.');
+    els.progressBar.style.width = '2%';
+    try {
+      const entries = [];
+      for (let index = 0; index < state.frames.length; index += 1) {
+        entries.push({ name: frameZipName(state.frames[index], index, state.frames.length), blob: await frameToPngBlob(state.frames[index]) });
+        els.progressBar.style.width = `${Math.round(((index + 1) / state.frames.length) * 45)}%`;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      const zip = await createStoredZip(entries, (current, total) => {
+        els.progressBar.style.width = `${45 + Math.round((current / total) * 55)}%`;
+        setEncodeStatus(`${current} / ${total} 프레임 ZIP 저장 준비 중`);
+      });
+      const stem = (els.outputName.value || 'animation').trim().replace(/\.webp$/i, '').replace(/[\\/:*?"<>|]+/g, '') || 'animation';
+      triggerDownload(zip, `${stem}_frames.zip`);
+      setEncodeStatus(`전체 프레임 ZIP 저장 완료 · ${formatBytes(zip.size)}`, 'success');
+      notify('전체 프레임 ZIP 저장을 시작했습니다.');
+    } catch (error) {
+      setEncodeStatus(`ZIP 저장 실패: ${error.message}`, 'error');
+      els.progressBar.style.width = '0%';
+    } finally {
+      state.encoding = false;
+      els.saveFramesZip.disabled = false;
+      els.workspace.inert = false;
+      els.dropZone.inert = false;
+    }
   }
 
   function commitFrameDelay(frame, input) {
@@ -592,6 +678,7 @@ export function initWebPMaker({ notify = () => {} } = {}) {
   els.clearSelectionButton.addEventListener('click', clearFrameSelection);
   els.deleteSelectedButton.addEventListener('click', deleteSelectedFrames);
   els.deleteAllButton.addEventListener('click', deleteAllFrames);
+  els.saveFramesZip.addEventListener('click', saveAllFramesZip);
   els.applyAll.addEventListener('click', () => applyCommonDelay(els.defaultDelay, els.defaultDelayError));
   els.playButton.addEventListener('click', () => { state.playing = !state.playing; restartPreviewTimer(); });
   els.restartButton.addEventListener('click', () => { state.currentFrame = 0; state.playing = true; restartPreviewTimer(); });

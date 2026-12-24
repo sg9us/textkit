@@ -22,23 +22,23 @@
   <meta property="og:image:alt" content="Textkit 아이콘">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:image" content="https://sg9us.github.io/textkit/icons/icon-512.png">
-  <script src="./js/theme-boot.js?v=2.1.0"></script>
+  <script src="./js/theme-boot.js?v=2.2.0"></script>
   <title>Textkit — 업무용 텍스트 유틸리티</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <!-- Order matters: component sheets, then shared layout, then theme overrides. -->
-  <link rel="stylesheet" href="./css/tokens.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/webp.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/metadata-cleaner.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/doc-md.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/voc.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/base.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/text-tool.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/updates.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/settings.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/dark.css?v=2.1.0">
-  <link rel="stylesheet" href="./css/themes.css?v=2.1.0">
+  <link rel="stylesheet" href="./css/tokens.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/webp.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/metadata-cleaner.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/doc-md.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/voc.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/base.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/text-tool.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/updates.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/settings.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/dark.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/themes.css?v=2.2.0">
 </head>
 <body>
   <main class="shell">
@@ -87,10 +87,11 @@
     <section class="tab-panel" id="webpPanel" role="tabpanel" aria-labelledby="webpTab" hidden>
       <div class="webp-intro"><h1>Animated WebP Maker</h1><p>이미지를 원하는 순서와 속도로 편집해, Animated WebP를 만드세요.</p></div>
       <section class="upload-zone" id="dropZone" role="button" tabindex="0" aria-label="이미지를 클릭하여 선택하거나 이 영역에 드래그하여 추가">
-        <div id="uploadCopy"><div><div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m6.5 16 4-4 3 3 2-2 2.5 3"/><path d="M16.5 7.5v5m-2.5-2.5h5"/></svg></div><div class="upload-title">이미지를 놓거나 선택해 주세요</div><div class="upload-note">PNG, JPG/JPEG, 정적 WebP · 여러 파일 선택 가능</div></div></div>
+        <div id="uploadCopy"><div><div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m6.5 16 4-4 3 3 2-2 2.5 3"/><path d="M16.5 7.5v5m-2.5-2.5h5"/></svg></div><div class="upload-title">이미지를 놓거나 선택해 주세요</div><div class="upload-note">PNG, JPG/JPEG, 정적·Animated WebP · 여러 파일 선택 가능</div></div></div>
         <input class="sr-only" id="frameFiles" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple>
         <input class="sr-only" id="frameReplacementFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
       </section>
+      <div class="webp-import-progress" id="webpImportProgress" hidden><div class="webp-import-progress-bar"><span id="webpImportProgressBar"></span></div><p id="webpImportStatus" role="status" aria-live="polite"></p></div>
 
       <div class="webp-workspace" id="webpWorkspace" hidden>
         <div class="webp-quickbar">
@@ -99,7 +100,7 @@
             <label class="field delay-input"><span class="sr-only">기본 DELAY (ms)</span><input id="defaultDelay" inputmode="numeric" value="1200"><span class="field-error" id="defaultDelayError"></span></label>
             <button class="apply-delay" id="applyAllDelay" type="button">전체 적용</button>
           </div>
-          <div class="webp-quickbar-actions"><button class="secondary-small" id="sortFrames" type="button">파일명순 정렬</button><button class="secondary-small" id="clearFrameSelection" type="button" hidden>선택 해제</button><button class="secondary-small danger-small" id="deleteSelectedFrames" type="button" hidden>선택 이미지 삭제</button><button class="secondary-small danger-small" id="deleteAllFrames" type="button">전체 이미지 삭제</button></div>
+          <div class="webp-quickbar-actions"><button class="secondary-small" id="sortFrames" type="button">파일명순 정렬</button><button class="secondary-small" id="saveFramesZip" type="button">전체 프레임 ZIP 저장</button><button class="secondary-small" id="clearFrameSelection" type="button" hidden>선택 해제</button><button class="secondary-small danger-small" id="deleteSelectedFrames" type="button" hidden>선택 이미지 삭제</button><button class="secondary-small danger-small" id="deleteAllFrames" type="button">전체 이미지 삭제</button></div>
         </div>
         <div class="webp-grid">
           <aside class="webp-card preview-card"><h2 class="webp-card-title">애니메이션 미리보기</h2>
@@ -210,6 +211,6 @@
   <script src="./js/config.js"></script>
   <script src="./js/changelog.js"></script>
   <script src="./js/voc-config.js"></script>
-  <script type="module" src="./js/app.js?v=2.1.0"></script>
+  <script type="module" src="./js/app.js?v=2.2.0"></script>
 </body>
 </html>

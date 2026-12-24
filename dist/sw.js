@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'textkit-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v2.1.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v2.2.0`;
 const APP_SHELL = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './js/pip-view.js',
   './js/voc.js',
   './js/webp-maker.js',
+  './js/webp-animation.js',
   './js/webp-frame-utils.js',
   './js/metadata-cleaner.js',
   './js/image-cleaner-worker.js',
